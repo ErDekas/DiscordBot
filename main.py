@@ -1,6 +1,6 @@
 import discord
 from discord.ext import commands
-
+import asyncio
 import requests
 import os
 import webserver
@@ -77,6 +77,58 @@ async def error_typer(ctx, error):
 @bot.event
 async def on_ready():
     print(f"Estamos dentro! {bot.user}")
+    bot.loop.create_task(recomendar_anime_periodicamente())
 
+async def recomendar_anime_periodicamente():
+    await bot.wait_until_ready()
+    # Buscar el primer canal de texto válido donde el bot pueda enviar mensajes
+    canal = None
+    for guild in bot.guilds:
+        for channel in guild.text_channels:
+            if channel.permissions_for(guild.me).send_messages:
+                canal = channel
+                break
+            if canal:
+                break
+    while not bot.is_closed():
+        try:
+            # Obtener un anime aleatorio
+            random_url = "https://api.jikan.moe/v4/random/anime"
+            response = requests.get(random_url)
+            data = response.json()
+
+            anime = data["data"]
+            title = anime["title"]
+            url = anime["url"]
+            image_url = anime["images"]["jpg"]["large_image_url"]
+            synopsis = anime.get("synopsis", "No disponible.")
+            title_english = anime.get("title_english", "N/A")
+            title_japanese = anime.get("title_japanese", "N/A")
+            score = anime.get("score", "N/A")
+            year = anime.get("year", "N/A")
+            genres = ", ".join([genre["name"] for genre in anime["genres"]]) if anime["genres"] else "N/A"
+
+            embed = discord.Embed(
+                title=f"🎲 Recomendación del día: {title}",
+                url=url,
+                description=synopsis,
+                color=discord.Color.orange()
+            )
+            embed.set_thumbnail(url=image_url)
+            embed.add_field(name="Título en inglés", value=title_english, inline=False)
+            embed.add_field(name="Título en japonés", value=title_japanese, inline=False)
+            embed.add_field(name="Puntuación", value=score, inline=True)
+            embed.add_field(name="Año", value=year, inline=True)
+            embed.add_field(name="Géneros", value=genres, inline=False)
+
+            if canal:
+                await canal.send(embed=embed)
+            else:
+                print("❌ No se encontró el canal para enviar la recomendación.")
+
+        except Exception as e:
+            print("Error en la tarea de recomendación:", e)
+
+        await asyncio.sleep(86400)  # 24 horas en segundos
 webserver.keep_alive()
 bot.run(DISCORD_TOKEN)
