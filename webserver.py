@@ -1,5 +1,6 @@
 from flask import Flask
 from threading import Thread
+import os
 
 app = Flask('')
 
@@ -8,8 +9,9 @@ def index():
     return 'Hello from Flask!'
 
 def run():
-    app.run(host='0.0.0.0', port=8081)
-    
+    port = int(os.environ.get("PORT", 8080))  # Usa el puerto que Render proporciona
+    app.run(host='0.0.0.0', port=port)
+
 def keep_alive():
     server = Thread(target=run)
     server.start()
