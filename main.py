@@ -74,10 +74,15 @@ async def error_typer(ctx, error):
     if isinstance(error, commands.errors.MissingRequiredArgument):
         await ctx.send("Tienes que pasarme un anime.")
         
+        
+recomendacion_tarea_iniciada = False
 @bot.event
 async def on_ready():
+    global recomendacion_tarea_iniciada
     print(f"Estamos dentro! {bot.user}")
-    bot.loop.create_task(recomendar_anime_periodicamente())
+    if not recomendacion_tarea_iniciada:
+        bot.loop.create_task(recomendar_anime_periodicamente())
+        recomendacion_tarea_iniciada = True
 
 async def recomendar_anime_periodicamente():
     await bot.wait_until_ready()
