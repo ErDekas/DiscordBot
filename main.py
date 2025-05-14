@@ -85,7 +85,7 @@ async def random(ctx):
         random_page = random.randint(1, 100)
         
         # Obtenemos una lista de animes de esa página
-        search_url = f"https://api.jikan.moe/v4/anime?page={random_page}&limit=25"
+        search_url = f"https://api.jikan.moe/v4/anime?page={random_page}&limit=1"
         search_response = requests.get(search_url)
         search_data = search_response.json()
         
