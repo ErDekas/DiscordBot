@@ -81,7 +81,7 @@ async def random_anime(ctx):
         await ctx.send("🎲 Buscando un anime aleatorio para ti...")
 
         timeout = 10  # segundos
-        search_url = "https://api.jikan.moe/v4/random/anime"
+        search_url = "https://api.jikan.moe/v4/random/anime?type=tv"
 
         response = requests.get(search_url, timeout=timeout)
         data = response.json()
