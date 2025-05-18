@@ -13,12 +13,12 @@ intents = discord.Intents.default()
 intents.message_content = True
 
 bot = commands.Bot(command_prefix='/', intents=intents)
-last_activity = datetime.utc()
+last_activity = datetime.utcnow()
 
 @bot.command()
 async def anime(ctx, *, nombre: str):
     global last_activity
-    last_activity = datetime.now()
+    last_activity = datetime.utcnow()
     try:
         # Realizar la búsqueda del anime por nombre
         search_url = f"https://api.jikan.moe/v4/anime?q={nombre}&limit=1"
@@ -83,7 +83,7 @@ async def error_typer(ctx, error):
 @bot.command()
 async def random_anime(ctx):
     global last_activity
-    last_activity = datetime.now()
+    last_activity = datetime.utcnow()
     try:
         await ctx.send("🎲 Buscando un anime aleatorio para ti...")
 
