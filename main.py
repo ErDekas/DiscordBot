@@ -2,6 +2,8 @@ import discord
 from discord.ext import commands
 
 import requests
+import asyncio
+from datetime import datetime, timedelta
 import os
 import random
 import webserver
@@ -11,9 +13,12 @@ intents = discord.Intents.default()
 intents.message_content = True
 
 bot = commands.Bot(command_prefix='/', intents=intents)
+last_activity = datetime.utc()
 
 @bot.command()
 async def anime(ctx, *, nombre: str):
+    global last_activity
+    last_activity = datetime.now()
     try:
         # Realizar la búsqueda del anime por nombre
         search_url = f"https://api.jikan.moe/v4/anime?q={nombre}&limit=1"
@@ -77,6 +82,8 @@ async def error_typer(ctx, error):
 
 @bot.command()
 async def random_anime(ctx):
+    global last_activity
+    last_activity = datetime.now()
     try:
         await ctx.send("🎲 Buscando un anime aleatorio para ti...")
 
@@ -166,6 +173,29 @@ async def random_anime(ctx):
 @bot.event
 async def on_ready():
     print(f"Estamos dentro! {bot.user}")
+    bot.loop.create_task(check_inactivity())
+
+async def check_inactivity():
+    await bot.wait_until_ready()
+    global last_activity
+
+    while not bot.is_closed():
+        now = datetime.utcnow()
+        if now - last_activity > timedelta(hours=24):
+            for guild in bot.guilds:
+                # Buscar el primer canal de texto donde el bot pueda enviar mensajes
+                for channel in guild.text_channels:
+                    if channel.permissions_for(guild.me).send_messages:
+                        try:
+                            # Simular un contexto para llamar el comando como si fuese normal
+                            fake_message = await channel.send("No ha habido actividad en 24 horas. ¡Aquí tienes un anime aleatorio! 🎲")
+                            ctx = await bot.get_context(fake_message)
+                            await random_anime(ctx)
+                        except Exception as e:
+                            print(f"[{guild.name}] Error al enviar anime aleatorio automáticamente: {e}")
+                        break  # Solo envía en un canal por servidor
+            last_activity = datetime.utcnow()  # Reiniciar el contador tras ejecutar
+        await asyncio.sleep(3600)  # Verifica cada hora
 
 webserver.keep_alive()
 bot.run(DISCORD_TOKEN)
